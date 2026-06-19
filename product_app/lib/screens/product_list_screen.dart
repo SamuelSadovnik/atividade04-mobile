@@ -1,9 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:product_app/models/product.dart';
-import 'package:product_app/screens/product_detail_screen.dart';
-import 'package:product_app/screens/product_form_screen.dart';
+import 'package:product_app/presentation/pages/login_page.dart';
 import 'package:product_app/services/product_service.dart';
+import 'package:product_app/session/session_controller.dart';
 import 'package:product_app/widgets/product_card.dart';
+import 'package:product_app/screens/product_detail_screen.dart';
 
 class ProductListScreen extends StatefulWidget {
   const ProductListScreen({super.key});
@@ -15,106 +16,65 @@ class ProductListScreen extends StatefulWidget {
 class _ProductListScreenState extends State<ProductListScreen> {
   final ProductService _service = ProductService();
   late Future<List<Product>> _futureProducts;
+  final SessionController _sessionController = SessionController.instance;
+  final Set<int> _favoriteProductIds = <int>{};
 
   @override
   void initState() {
     super.initState();
-    _futureProducts = _service.fetchProducts();
+    _futureProducts = _service.getProducts();
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted || _sessionController.isLoggedIn) {
+        return;
+      }
+      Navigator.of(context).pushAndRemoveUntil(
+        MaterialPageRoute(builder: (context) => const LoginPage()),
+        (Route<dynamic> route) => false,
+      );
+    });
   }
 
   void _reloadProducts() {
     setState(() {
-      _futureProducts = _service.fetchProducts();
+      _futureProducts = _service.getProducts();
     });
   }
 
-  Future<void> _openCreateScreen() async {
-    final created = await Navigator.push<Product>(
-      context,
-      MaterialPageRoute(builder: (_) => const ProductFormScreen()),
+  void _logout() {
+    _sessionController.logout();
+    Navigator.of(context).pushAndRemoveUntil(
+      MaterialPageRoute(builder: (context) => const LoginPage()),
+      (Route<dynamic> route) => false,
     );
-
-    if (created == null) {
-      return;
-    }
-
-    await _service.addProduct(created);
-    _reloadProducts();
   }
 
-  Future<void> _openEditScreen(Product product) async {
-    final updated = await Navigator.push<Product>(
-      context,
-      MaterialPageRoute(
-        builder: (_) => ProductFormScreen(initialProduct: product),
-      ),
-    );
-
-    if (updated == null) {
-      return;
-    }
-
-    await _service.updateProduct(updated);
-    _reloadProducts();
-  }
-
-  Future<void> _deleteProduct(Product product) async {
-    if (product.id == null) {
-      return;
-    }
-
-    final confirm = await showDialog<bool>(
-      context: context,
-      builder: (context) => AlertDialog(
-        title: const Text('Confirmar exclusao'),
-        content: Text('Deseja excluir "${product.name}"?'),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(context, false),
-            child: const Text('Cancelar'),
-          ),
-          FilledButton(
-            onPressed: () => Navigator.pop(context, true),
-            child: const Text('Excluir'),
-          ),
-        ],
-      ),
-    );
-
-    if (confirm != true) {
-      return;
-    }
-
-    await _service.deleteProduct(product.id!.toString());
-    if (!mounted) {
-      return;
-    }
-    ScaffoldMessenger.of(context).showSnackBar(
-      const SnackBar(content: Text('Produto excluido com sucesso')),
-    );
-    _reloadProducts();
-  }
-
-  Future<void> _showError(Object error) async {
-    if (!mounted) {
-      return;
-    }
-
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(content: Text('Erro: $error')),
-    );
+  void _toggleFavorite(int productId) {
+    setState(() {
+      if (_favoriteProductIds.contains(productId)) {
+        _favoriteProductIds.remove(productId);
+      } else {
+        _favoriteProductIds.add(productId);
+      }
+    });
   }
 
   @override
   Widget build(BuildContext context) {
+    final user = _sessionController.user;
+    if (user == null) {
+      return const Scaffold(
+        body: Center(child: CircularProgressIndicator()),
+      );
+    }
+
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Produtos'),
+        title: Text('Olá, ${user.firstName}'),
         actions: [
           IconButton(
-            tooltip: 'Atualizar',
-            onPressed: _reloadProducts,
-            icon: const Icon(Icons.refresh),
+            tooltip: 'Sair',
+            onPressed: _logout,
+            icon: const Icon(Icons.logout),
           ),
         ],
       ),
@@ -127,22 +87,7 @@ class _ProductListScreenState extends State<ProductListScreen> {
 
           if (snapshot.hasError) {
             return Center(
-              child: Padding(
-                padding: const EdgeInsets.all(16),
-                child: Column(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    const Text('Erro ao carregar produtos'),
-                    const SizedBox(height: 12),
-                    Text('${snapshot.error}'),
-                    const SizedBox(height: 12),
-                    FilledButton(
-                      onPressed: _reloadProducts,
-                      child: const Text('Tentar novamente'),
-                    ),
-                  ],
-                ),
-              ),
+              child: Text('Erro: ${snapshot.error}'),
             );
           }
 
@@ -153,52 +98,33 @@ class _ProductListScreenState extends State<ProductListScreen> {
 
           return RefreshIndicator(
             onRefresh: () async => _reloadProducts(),
-            child: ListView.separated(
+            child: ListView.builder(
               padding: const EdgeInsets.all(12),
               itemCount: products.length,
-              separatorBuilder: (_, __) => const SizedBox(height: 8),
               itemBuilder: (context, index) {
                 final product = products[index];
+                final isFavorite = _favoriteProductIds.contains(product.id);
                 return ProductCard(
                   product: product,
+                  isFavorite: isFavorite,
+                  onFavoriteToggle: () => _toggleFavorite(product.id),
                   onTap: () {
                     Navigator.push(
                       context,
                       MaterialPageRoute(
-                        builder: (_) => ProductDetailScreen(product: product),
+                        builder: (_) => ProductDetailScreen(
+                          productId: product.id,
+                          isFavorite: isFavorite,
+                          onFavoriteChanged: (_) => _toggleFavorite(product.id),
+                        ),
                       ),
                     );
-                  },
-                  onEdit: () async {
-                    try {
-                      await _openEditScreen(product);
-                    } catch (error) {
-                      await _showError(error);
-                    }
-                  },
-                  onDelete: () async {
-                    try {
-                      await _deleteProduct(product);
-                    } catch (error) {
-                      await _showError(error);
-                    }
                   },
                 );
               },
             ),
           );
         },
-      ),
-      floatingActionButton: FloatingActionButton.extended(
-        onPressed: () async {
-          try {
-            await _openCreateScreen();
-          } catch (error) {
-            await _showError(error);
-          }
-        },
-        icon: const Icon(Icons.add),
-        label: const Text('Novo'),
       ),
     );
   }

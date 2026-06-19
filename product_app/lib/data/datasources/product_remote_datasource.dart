@@ -8,9 +8,9 @@ class ProductRemoteDatasource {
 
   Future<List<ProductModel>> getProducts() async {
     final response = await client.get(
-      "https://fakestoreapi.com/products",
+      "https://dummyjson.com/products",
     );
-    final List data = response.data;
+    final List data = response.data["products"];
     return data.map((json) => ProductModel.fromJson(json)).toList();
   }
 }

@@ -13,18 +13,21 @@ class ProductFormScreen extends StatefulWidget {
 
 class _ProductFormScreenState extends State<ProductFormScreen> {
   final _formKey = GlobalKey<FormState>();
-  late final TextEditingController _nameController;
+  late final TextEditingController _titleController;
   late final TextEditingController _priceController;
   late final TextEditingController _descriptionController;
-  late final TextEditingController _imageController;
+  late final TextEditingController _thumbnailController;
+  late final TextEditingController _stockController;
+  late final TextEditingController _ratingController;
+  late final TextEditingController _categoryController;
 
   bool get _isEditing => widget.initialProduct != null;
 
   @override
   void initState() {
     super.initState();
-    _nameController = TextEditingController(
-      text: widget.initialProduct?.name ?? '',
+    _titleController = TextEditingController(
+      text: widget.initialProduct?.title ?? '',
     );
     _priceController = TextEditingController(
       text: widget.initialProduct?.price.toString() ?? '',
@@ -32,17 +35,29 @@ class _ProductFormScreenState extends State<ProductFormScreen> {
     _descriptionController = TextEditingController(
       text: widget.initialProduct?.description ?? '',
     );
-    _imageController = TextEditingController(
-      text: widget.initialProduct?.image ?? '',
+    _thumbnailController = TextEditingController(
+      text: widget.initialProduct?.thumbnail ?? '',
+    );
+    _stockController = TextEditingController(
+      text: widget.initialProduct?.stock.toString() ?? '',
+    );
+    _ratingController = TextEditingController(
+      text: widget.initialProduct?.rating.toString() ?? '',
+    );
+    _categoryController = TextEditingController(
+      text: widget.initialProduct?.category ?? '',
     );
   }
 
   @override
   void dispose() {
-    _nameController.dispose();
+    _titleController.dispose();
     _priceController.dispose();
     _descriptionController.dispose();
-    _imageController.dispose();
+    _thumbnailController.dispose();
+    _stockController.dispose();
+    _ratingController.dispose();
+    _categoryController.dispose();
     super.dispose();
   }
 
@@ -53,14 +68,19 @@ class _ProductFormScreenState extends State<ProductFormScreen> {
 
     final parsedPrice =
         double.parse(_priceController.text.trim().replaceAll(',', '.'));
+    final parsedStock = int.parse(_stockController.text.trim());
+    final parsedRating =
+        double.parse(_ratingController.text.trim().replaceAll(',', '.'));
 
     final product = Product(
-      id: widget.initialProduct?.id,
-      name: _nameController.text.trim(),
+      id: widget.initialProduct?.id ?? 0,
+      title: _titleController.text.trim(),
       price: parsedPrice,
       description: _descriptionController.text.trim(),
-      image: _imageController.text.trim(),
-      category: widget.initialProduct?.category ?? 'general',
+      thumbnail: _thumbnailController.text.trim(),
+      stock: parsedStock,
+      rating: parsedRating,
+      category: _categoryController.text.trim(),
     );
 
     Navigator.pop(context, product);
@@ -76,24 +96,29 @@ class _ProductFormScreenState extends State<ProductFormScreen> {
         padding: const EdgeInsets.all(16),
         child: Form(
           key: _formKey,
-          child: Column(
-            children: [
-              ProductFormFields(
-                nameController: _nameController,
-                priceController: _priceController,
-                descriptionController: _descriptionController,
-                imageController: _imageController,
-              ),
-              const SizedBox(height: 20),
-              SizedBox(
-                width: double.infinity,
-                child: FilledButton.icon(
-                  onPressed: _submit,
-                  icon: Icon(_isEditing ? Icons.save_outlined : Icons.add),
-                  label: Text(_isEditing ? 'Salvar alteracoes' : 'Cadastrar'),
+          child: SingleChildScrollView(
+            child: Column(
+              children: [
+                ProductFormFields(
+                  titleController: _titleController,
+                  priceController: _priceController,
+                  descriptionController: _descriptionController,
+                  thumbnailController: _thumbnailController,
+                  stockController: _stockController,
+                  ratingController: _ratingController,
+                  categoryController: _categoryController,
                 ),
-              ),
-            ],
+                const SizedBox(height: 20),
+                SizedBox(
+                  width: double.infinity,
+                  child: FilledButton.icon(
+                    onPressed: _submit,
+                    icon: Icon(_isEditing ? Icons.save_outlined : Icons.add),
+                    label: Text(_isEditing ? 'Salvar alteracoes' : 'Cadastrar'),
+                  ),
+                ),
+              ],
+            ),
           ),
         ),
       ),

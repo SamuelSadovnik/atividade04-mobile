@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:product_app/presentation/pages/product_page.dart';
+import 'package:product_app/screens/product_list_screen.dart';
 
 class HomePage extends StatelessWidget {
   const HomePage({super.key});
@@ -13,7 +13,7 @@ class HomePage extends StatelessWidget {
           onPressed: () {
             Navigator.push(
               context,
-              MaterialPageRoute(builder: (_) => const ProductPage()),
+              MaterialPageRoute(builder: (_) => const ProductListScreen()),
             );
           },
           icon: const Icon(Icons.shopping_bag_outlined),

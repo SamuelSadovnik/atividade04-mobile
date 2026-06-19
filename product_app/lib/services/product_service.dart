@@ -1,45 +1,34 @@
-import 'package:dio/dio.dart';
+import 'dart:convert';
+import 'package:http/http.dart' as http;
 import 'package:product_app/models/product.dart';
 
 class ProductService {
-  ProductService({Dio? dio}) : _dio = dio ?? Dio();
+  final String baseUrl = 'https://dummyjson.com/products';
 
-  final Dio _dio;
-  static const String _baseUrl = 'https://fakestoreapi.com/products';
-
-  Future<List<Product>> fetchProducts() async {
-    final response = await _dio.get(_baseUrl);
-    final data = response.data as List<dynamic>;
-    return data
-        .map((item) => Product.fromJson(item as Map<String, dynamic>))
-        .toList();
-  }
-
-  Future<Product> addProduct(Product product) async {
-    final response = await _dio.post(
-      _baseUrl,
-      data: product.toJson(),
-      options: Options(headers: {'Content-Type': 'application/json'}),
+  Future<List<Product>> getProducts() async {
+    final response = await http.get(
+      Uri.parse(baseUrl),
     );
 
-    return Product.fromJson(response.data as Map<String, dynamic>);
-  }
-
-  Future<Product> updateProduct(Product product) async {
-    if (product.id == null) {
-      throw ArgumentError('Product id is required to update a product');
+    if (response.statusCode == 200) {
+      final Map<String, dynamic> data = jsonDecode(response.body);
+      final List<dynamic> productsJson = data['products'];
+      return productsJson.map((item) => Product.fromJson(item)).toList();
+    } else {
+      throw Exception('Erro ao carregar produtos');
     }
-
-    final response = await _dio.put(
-      '$_baseUrl/${product.id}',
-      data: product.toJson(),
-      options: Options(headers: {'Content-Type': 'application/json'}),
-    );
-
-    return Product.fromJson(response.data as Map<String, dynamic>);
   }
 
-  Future<void> deleteProduct(String id) async {
-    await _dio.delete('$_baseUrl/$id');
+  Future<Product> getProductById(int id) async {
+    final response = await http.get(
+      Uri.parse('$baseUrl/$id'),
+    );
+
+    if (response.statusCode == 200) {
+      final Map<String, dynamic> data = jsonDecode(response.body);
+      return Product.fromJson(data);
+    } else {
+      throw Exception('Erro ao carregar produto');
+    }
   }
 }

@@ -9,3 +9,14 @@ O ViewModel não realiza chamadas HTTP diretamente porque ele não deve saber co
 Se a interface acessasse diretamente o datasource, ela estaria acoplada a um detalhe de implementação que pode mudar a qualquer momento. Além disso, a lógica de cache e tratamento de erros teria que ser duplicada na própria UI, o que vai contra a ideia de separação de responsabilidades.
 
 Essa arquitetura facilita muito a substituição da API por um banco de dados local porque a interface e o ViewModel dependem apenas da abstração do repositório. Para trocar a fonte de dados, bastaria criar uma nova implementação de `ProductRepository` que lê de um banco local, sem precisar alterar nada na interface ou no ViewModel.
+
+Projeto final consolidado:
+
+- API utilizada: DummyJSON.
+- Login: `POST https://dummyjson.com/auth/login`.
+- Produtos: `GET https://dummyjson.com/products` e `GET https://dummyjson.com/products/{id}`.
+- Usuário de teste: `emilys`.
+- Senha de teste: `emilyspass`.
+- A sessão fica centralizada em `lib/session/session_controller.dart`.
+- A separação principal do app está em `models`, `services`, `session`, `screens` e `widgets`.
+- O controle de favoritos usa `setState`, porque o estado é local da tela de produtos, simples e não precisa ser compartilhado fora desse fluxo.
