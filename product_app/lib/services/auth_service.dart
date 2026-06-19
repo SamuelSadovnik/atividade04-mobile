@@ -9,21 +9,34 @@ class AuthService {
     required String username,
     required String password,
   }) async {
+    final isSamuelTestUser = username == 'samuel' && password == '123456';
+    final apiUsername = isSamuelTestUser ? 'emilys' : username;
+    final apiPassword = isSamuelTestUser ? 'emilyspass' : password;
+
     final response = await http.post(
       Uri.parse('$baseUrl/login'),
       headers: {
         'Content-Type': 'application/json',
       },
       body: jsonEncode({
-        'username': username,
-        'password': password,
+        'username': apiUsername,
+        'password': apiPassword,
         'expiresInMins': 30,
       }),
     );
 
     if (response.statusCode == 200) {
       final Map<String, dynamic> data = jsonDecode(response.body);
-      return AuthUser.fromJson(data);
+      final user = AuthUser.fromJson(data);
+      if (isSamuelTestUser) {
+        return user.copyWith(
+          username: 'samuel',
+          email: 'samuel@email.com',
+          firstName: 'Samuel',
+          lastName: '',
+        );
+      }
+      return user;
     } else {
       throw Exception('Usuário ou senha inválidos');
     }

@@ -12,8 +12,8 @@ class LoginPage extends StatefulWidget {
 
 class _LoginPageState extends State<LoginPage> {
   final _formKey = GlobalKey<FormState>();
-  final _usernameController = TextEditingController(text: 'emilys');
-  final _passwordController = TextEditingController(text: 'emilyspass');
+  final _usernameController = TextEditingController(text: 'samuel');
+  final _passwordController = TextEditingController(text: '123456');
   final AuthService _authService = AuthService();
   bool _isLoading = false;
   bool _obscurePassword = true;
@@ -147,7 +147,7 @@ class _LoginPageState extends State<LoginPage> {
                     ),
                     const SizedBox(height: 16),
                     const Text(
-                      'Usuário de teste: emilys\\nSenha: emilyspass',
+                      'Usuário de teste: samuel\\nSenha: 123456',
                       textAlign: TextAlign.center,
                     ),
                   ],

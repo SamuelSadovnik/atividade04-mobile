@@ -33,4 +33,26 @@ class AuthUser {
   }
 
   String get fullName => '$firstName $lastName';
+
+  AuthUser copyWith({
+    int? id,
+    String? username,
+    String? email,
+    String? firstName,
+    String? lastName,
+    String? image,
+    String? accessToken,
+    String? refreshToken,
+  }) {
+    return AuthUser(
+      id: id ?? this.id,
+      username: username ?? this.username,
+      email: email ?? this.email,
+      firstName: firstName ?? this.firstName,
+      lastName: lastName ?? this.lastName,
+      image: image ?? this.image,
+      accessToken: accessToken ?? this.accessToken,
+      refreshToken: refreshToken ?? this.refreshToken,
+    );
+  }
 }

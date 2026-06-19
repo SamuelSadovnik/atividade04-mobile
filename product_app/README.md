@@ -15,8 +15,8 @@ Projeto final consolidado:
 - API utilizada: DummyJSON.
 - Login: `POST https://dummyjson.com/auth/login`.
 - Produtos: `GET https://dummyjson.com/products` e `GET https://dummyjson.com/products/{id}`.
-- Usuário de teste: `emilys`.
-- Senha de teste: `emilyspass`.
+- Usuário de teste: `samuel`.
+- Senha de teste: `123456`.
 - A sessão fica centralizada em `lib/session/session_controller.dart`.
 - A separação principal do app está em `models`, `services`, `session`, `screens` e `widgets`.
 - O controle de favoritos usa `setState`, porque o estado é local da tela de produtos, simples e não precisa ser compartilhado fora desse fluxo.

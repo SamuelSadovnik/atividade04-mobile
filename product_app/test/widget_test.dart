@@ -15,7 +15,7 @@ void main() {
 
     expect(find.text('Acesso ao Sistema'), findsOneWidget);
     expect(find.text('Entrar'), findsOneWidget);
-    expect(find.text('Usuário de teste: emilys\\nSenha: emilyspass'),
-        findsOneWidget);
+    expect(
+        find.text('Usuário de teste: samuel\\nSenha: 123456'), findsOneWidget);
   });
 }
